@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Narrative Splitter — AI Prompt Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700;900&family=Space+Mono:wght@400;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="stripe-bar" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span>NS</span></div>
+      <div class="brand-text">
+        <h1>Narrative<br>Splitter</h1>
+        <p class="tagline">AI Prompt Generator</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="status-pill">
+        <span class="status-dot status-ready" id="statusDot"></span>
+        <span id="statusText">Ready</span>
+      </div>
+      <button class="icon-btn" id="settingsBtn" type="button" title="Pengaturan API" aria-haspopup="dialog">&#9881;</button>
+    </div>
+  </div>
+</header>
+
+<main class="workspace">
+
+  <section class="panel panel-script" aria-labelledby="scriptHeading">
+    <div class="panel-head">
+      <span class="panel-index">01</span>
+      <h2 id="scriptHeading">Script</h2>
+    </div>
+
+    <label class="field-label" for="narrativeInput">Narasi Input</label>
+    <textarea id="narrativeInput" class="narrative-input" placeholder="Masukkan narasi atau skrip di sini...
+
+Contoh:
+Neanderthal adalah spesies manusia purba yang hidup di Eropa selama lebih dari 200.000 tahun. Mereka memiliki tubuh kekar, otak besar, dan mampu bertahan di cuaca ekstrem. Fosil mereka ditemukan di seluruh Eropa dan Asia Barat."></textarea>
+
+    <div class="settings-row">
+      <div class="field-group">
+        <label class="field-label" for="modelSelect">Model</label>
+        <div class="model-row">
+          <select id="modelSelect" class="select-input"></select>
+          <button class="icon-btn small" id="refreshModelsBtn" type="button" title="Muat ulang daftar model">&#10227;</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Mode</span>
+        <div class="segmented" role="radiogroup" aria-label="Mode pemisahan scene">
+          <button type="button" class="segmented-btn is-active" data-mode="auto" role="radio" aria-checked="true">Otomatis</button>
+          <button type="button" class="segmented-btn" data-mode="custom" role="radio" aria-checked="false">Custom</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-group scene-count-group">
+      <div class="scene-count-label-row">
+        <label class="field-label is-dim" for="sceneSlider" id="sceneCountLabel">Jumlah scene</label>
+        <span class="scene-count-value is-dim" id="sceneCountValue">5</span>
+      </div>
+      <input type="range" id="sceneSlider" min="2" max="50" step="1" value="5" disabled>
+    </div>
+
+    <button class="btn-generate" id="generateBtn" type="button">
+      <span id="generateBtnText">Generate Prompts</span>
+      <span class="btn-arrow" aria-hidden="true">&#9656;</span>
+    </button>
+  </section>
+
+  <section class="panel panel-output" aria-labelledby="outputHeading">
+    <div class="panel-head">
+      <span class="panel-index">02</span>
+      <h2 id="outputHeading">Shot List</h2>
+      <div class="panel-actions">
+        <button class="btn-chip" id="copyAllBtn" type="button">Copy All</button>
+        <button class="btn-chip btn-chip-danger" id="clearBtn" type="button">Clear</button>
+      </div>
+    </div>
+
+    <div class="output-area">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-frame" aria-hidden="true"><span>16:9</span></div>
+        <p>Belum ada shot list.<br>Isi narasi lalu klik <strong>Generate Prompts</strong>.</p>
+      </div>
+      <pre class="stream-output" id="streamOutput" hidden></pre>
+      <div class="scene-cards" id="sceneCards" hidden></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="progress-track" aria-hidden="true">
+  <div class="progress-fill progress-idle" id="progressFill"></div>
+</div>
+
+<div class="modal-overlay" id="settingsOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <h3 id="settingsTitle">Pengaturan API</h3>
+      <button class="icon-btn small" id="closeSettingsBtn" type="button" aria-label="Tutup">&#10005;</button>
+    </div>
+    <div class="modal-body">
+      <label class="field-label" for="apiBaseInput">API Base URL</label>
+      <input type="text" id="apiBaseInput" class="text-input" placeholder="https://api.contoh.com/v1" autocomplete="off" spellcheck="false">
+
+      <label class="field-label" for="apiKeyInput">API Key</label>
+      <div class="key-input-row">
+        <input type="password" id="apiKeyInput" class="text-input" placeholder="sk-..." autocomplete="off" spellcheck="false">
+        <button class="icon-btn small" id="toggleKeyBtn" type="button">Show</button>
+      </div>
+
+      <p class="modal-hint">Cuma disimpan di memori browser selama tab ini terbuka — hilang saat refresh, dan nggak dikirim ke mana-mana selain API yang kamu isi sendiri.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-generate" id="saveSettingsBtn" type="button">
+        <span>Simpan</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
